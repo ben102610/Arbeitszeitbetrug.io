@@ -1,51 +1,52 @@
-# Arbeitszeitbetrug.io
+# Arbeitszeitbetrug.io – Version 2.0
 
-Ein kleines Top-Down-Stealth-Browsergame in Pixel-Art-Optik. Läuft ohne Build-Schritt direkt im Browser und kann als statische Website auf GitHub Pages veröffentlicht werden.
+Ein browserbasiertes Top-Down-Stealth-Spiel in Pixel-Art-Optik.
+
+## Was ist neu in V2?
+
+- Größere Welt mit 60 × 40 Kacheln (1.920 × 1.280 Pixel)
+- Mehrere unterschiedliche Bürobereiche mit eigenen Bodenfarben
+- Großraumbüro, Konferenzraum, Chefzimmer, Drucker/Lager, Kaffeeküche, Mandys Büro, Toiletten und Pausenraum
+- Detailliertere Möbel: Schreibtische, Monitore, Aktenschränke, Drucker, Kühlschrank, Sofa, Pflanzen, Wasserspender und Snackautomat
+- Neue Figurenzeichnung und animierte Laufbewegung
+- Kamera folgt dem Spieler
+- Chef-Patrouille, Sicht-Radius und Wände als Sichtblocker
+- Vier wiederholbare 5-Sekunden-Aktionen
+- Mobile Joystick-Steuerung und Desktop-Tastatur
 
 ## Lokal starten
 
-Einfach `index.html` im Browser öffnen. Alternativ einen lokalen Server starten:
+`index.html` direkt im Browser öffnen oder einen lokalen Server starten:
 
 ```bash
 python -m http.server 8000
 ```
 
-Dann `http://localhost:8000` öffnen.
+Dann `http://localhost:8000` aufrufen.
 
 ## Steuerung
 
 - PC: WASD oder Pfeiltasten
-- Handy: virtueller Joystick
-- PC: E oder Enter startet eine Aktion an einer Station
-- Handy: Aktionsbutton startet eine Aktion an einer Station
-- Bewegung während einer Aktion bricht diese ab
-- ESC oder Pause-Button: pausieren
+- PC-Aktion: E oder Enter
+- Handy: virtueller Joystick und Aktionsbutton
+- ESC / Pause-Button: Pause
+- Bewegung während einer Aktion bricht sie ab
 
-## Spielregeln
-
-- Endlose Runde, bis der Chef dich entdeckt.
-- Chef bewegt sich zufällig durch das Büro.
-- Sicht-/Gefahrenradius: 160 Pixel.
-- Wände blockieren die Sicht.
-- Jede Aktion dauert 5 Sekunden.
-- Kaffee: 50 Punkte; Mandy: 100; Rauchen: 75; Bier: 150.
-- Aktionen sind freiwillig und wiederholbar.
-- Persönlicher Highscore wird lokal im Browser gespeichert.
-
-## Auf GitHub hochladen
+## GitHub Pages
 
 1. ZIP entpacken.
-2. Inhalt in ein neues GitHub-Repository hochladen.
-3. In GitHub unter **Settings → Pages** als Quelle **Deploy from a branch** auswählen.
-4. Branch `main` und Ordner `/ (root)` auswählen und speichern.
-5. Nach dem Deployment stellt GitHub Pages die Website bereit.
+2. Alle vier Projektdateien ins Root-Verzeichnis deines GitHub-Repositories laden.
+3. Repository → Settings → Pages öffnen.
+4. `Deploy from a branch` wählen.
+5. Branch `main`, Ordner `/ (root)` auswählen und speichern.
 
 ## Dateien
 
-- `index.html`: Oberfläche und Menüs
-- `style.css`: Layout und mobile Bedienung
-- `game.js`: Spielmechanik, Karte, Chef-KI, Aktionen und Rendering
+- `index.html` – Spieloberfläche
+- `style.css` – Layout und Touch-Steuerung
+- `game.js` – Welt, Rendering, Kollision, Chef-KI und Spielregeln
+- `README.md` – Anleitung
 
-## Hinweise zur ersten Version
+## Hinweis
 
-Die Grafik wird direkt mit Canvas gezeichnet, damit keine externen Bilddateien nötig sind. Die Karte und die Spielfiguren sind bewusst einfache Pixel-Art-Platzhalter und können später durch richtige Sprites ersetzt werden.
+Die V2-Grafik wird prozedural im Canvas gezeichnet. Dadurch benötigt das Projekt keine externen Sprite-Dateien oder Build-Tools. Die Grafik ist eine deutlich ausgebaute Pixel-Art-Basis; echte Sprite-Sheets, Sound und feinere Animationen können in späteren Versionen ergänzt werden.
