@@ -1,80 +1,51 @@
-# ARBEITSZEITBETRUG.io
+# Arbeitszeitbetrug.io
 
-**Version 1.0 · Deutsch · HTML/CSS/JavaScript · Canvas 2D**
-
-Eine humorvolle Büro-Stealth-Simulation: Überlebe den Arbeitstag von 09:00 bis 17:00 Uhr, erledige Missionen, manage deinen Verdacht und lass dich möglichst selten vom Chef erwischen.
+Ein kleines Top-Down-Stealth-Browsergame in Pixel-Art-Optik. Läuft ohne Build-Schritt direkt im Browser und kann als statische Website auf GitHub Pages veröffentlicht werden.
 
 ## Lokal starten
 
-Das Projekt benötigt keinen Build-Prozess und keine Installation.
+Einfach `index.html` im Browser öffnen. Alternativ einen lokalen Server starten:
 
-1. Repository herunterladen oder klonen.
-2. `index.html` direkt im Browser öffnen. Für Browser mit strengen Modulrichtlinien empfiehlt sich ein lokaler statischer Server, z. B. `python -m http.server 8000`.
-3. `http://localhost:8000` aufrufen.
+```bash
+python -m http.server 8000
+```
 
-## Veröffentlichung auf GitHub Pages
-
-1. Ein neues Repository auf GitHub erstellen.
-2. Alle Projektdateien und Ordner aus diesem Projekt hochladen (die `index.html` muss im Root liegen).
-3. Im Repository **Settings** öffnen.
-4. Links **Pages** auswählen.
-5. Unter **Build and deployment** bei **Source** „Deploy from a branch“ wählen.
-6. Als Branch `main` und als Ordner `/ (root)` auswählen.
-7. **Save** klicken und die veröffentlichte URL nach Abschluss des Deployments aufrufen.
-
-Es ist kein Build-Schritt nötig. Alle Projektpfade sind relativ. Die Google-Fonts-Einbindung in `style.css` ist rein dekorativ; bei fehlender Internetverbindung greifen lokale System-Fallbacks. Das Spiel selbst benötigt keine externen Dienste.
+Dann `http://localhost:8000` öffnen.
 
 ## Steuerung
 
-| Aktion | Desktop | Smartphone |
-|---|---|---|
-| Bewegen | WASD / Pfeiltasten | Virtueller Joystick |
-| Interagieren | E | AKTION |
-| Handy-Aktion | – | 📱 |
-| Pause | ESC / Pause-Button | Pause-Button |
+- PC: WASD oder Pfeiltasten
+- Handy: virtueller Joystick
+- PC: E oder Enter startet eine Aktion an einer Station
+- Handy: Aktionsbutton startet eine Aktion an einer Station
+- Bewegung während einer Aktion bricht diese ab
+- ESC oder Pause-Button: pausieren
 
-Gehe nahe an Möbel oder Kollegen heran und drücke Interagieren. Aktionen kosten Spielzeit. Um 17:00 Uhr endet der Tag.
+## Spielregeln
 
-## Spielsysteme
+- Endlose Runde, bis der Chef dich entdeckt.
+- Chef bewegt sich zufällig durch das Büro.
+- Sicht-/Gefahrenradius: 160 Pixel.
+- Wände blockieren die Sicht.
+- Jede Aktion dauert 5 Sekunden.
+- Kaffee: 50 Punkte; Mandy: 100; Rauchen: 75; Bier: 150.
+- Aktionen sind freiwillig und wiederholbar.
+- Persönlicher Highscore wird lokal im Browser gespeichert.
 
-- Isometrisch angelegte, scrollbare Bürofläche mit Arbeitsplätzen, Küche, Drucker, Chefbereich, Konferenz, Empfang, Pflanzen und Deko.
-- Bewegliche Spielfigur, acht Kollegen und Chef-KI mit Patrouille und Verdachtsreaktion.
-- Charaktereditor mit Frisur, Haarfarbe, Kleidung, Hose, Hautfarbe und Accessoire.
-- Aktionen mit Zeit-, Leistungs-, Motivations- und Verdachtsauswirkungen.
-- Tagesmissionen, Ereignisse, Dialoge, Tagesbericht, Gehalt und Freitagsauszahlung.
-- Lokales Speichern über `localStorage`.
-- Web-Audio-Synthese ohne externe Audiodateien; startet erst nach Nutzerinteraktion.
-- Touch-Joystick, Touch-Aktionsbuttons und responsive HUD.
+## Auf GitHub hochladen
 
-## Projektstruktur
+1. ZIP entpacken.
+2. Inhalt in ein neues GitHub-Repository hochladen.
+3. In GitHub unter **Settings → Pages** als Quelle **Deploy from a branch** auswählen.
+4. Branch `main` und Ordner `/ (root)` auswählen und speichern.
+5. Nach dem Deployment stellt GitHub Pages die Website bereit.
 
-```text
-/
-├── index.html
-├── style.css
-├── README.md
-├── assets/
-│   ├── sprites/
-│   └── audio/
-└── js/
-    ├── main.js
-    ├── game.js
-    ├── world.js
-    ├── player.js
-    ├── boss.js
-    ├── coworkers.js
-    ├── interactions.js
-    ├── missions.js
-    ├── events.js
-    ├── audio.js
-    └── save.js
-```
+## Dateien
 
-## Bekannte Einschränkungen / offene Punkte
+- `index.html`: Oberfläche und Menüs
+- `style.css`: Layout und mobile Bedienung
+- `game.js`: Spielmechanik, Karte, Chef-KI, Aktionen und Rendering
 
-- Die Grafik ist bewusst prozedurale Canvas-Pixelgrafik; es werden keine externen Sprite-Dateien benötigt.
-- Die Darstellung ist isometrisch gestaltet, die Spiellogik nutzt für die Bewegung eine vereinfachte 2D-Koordinatenebene.
-- Dialoge und Ereignisse sind aus einem festen Pool kombiniert; es gibt keine Sprachausgabe.
-- Audio ist synthetisch und bewusst minimalistisch, keine aufgenommenen Büro-Samples.
-- Die Chef-KI ist eine leichte regelbasierte Patrouillen-/Verfolgungslogik, keine komplexe Navigations-KI.
-- Browser- und Geräteabdeckung hängt von Canvas, ES-Modulen, Web Audio und LocalStorage des jeweiligen Browsers ab.
+## Hinweise zur ersten Version
+
+Die Grafik wird direkt mit Canvas gezeichnet, damit keine externen Bilddateien nötig sind. Die Karte und die Spielfiguren sind bewusst einfache Pixel-Art-Platzhalter und können später durch richtige Sprites ersetzt werden.
