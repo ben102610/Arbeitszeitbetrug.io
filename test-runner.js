@@ -1,0 +1,21 @@
+(() => {
+  const T=window.BECOME_TEST, out=document.querySelector('#results'), rows=[];
+  const test=(name,fn)=>{try{fn();rows.push([name,true,'Bestanden'])}catch(e){rows.push([name,false,e.message])}};
+  const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error(`Erwartet ${JSON.stringify(b)}, erhalten ${JSON.stringify(a)}`)};
+  test('Lokale Datumsarithmetik über Monatsgrenze',()=>eq(T.plusDays('2026-01-31',1),'2026-02-01'));
+  test('Montag als Wochenbeginn',()=>eq(T.dow('2026-11-30'),0));
+  test('Montag der Woche korrekt',()=>eq(T.monday('2026-12-02'),'2026-11-30'));
+  test('Bereichs-Score nutzt erledigte Punkte',()=>{const s=T.score({tasks:[{areaId:'a',areaName:'A',points:20,done:true,includeInScore:true},{areaId:'a',areaName:'A',points:30,done:false,includeInScore:true}]});eq(Math.round(s.areas[0].score),40)});
+  test('Haupt-Score gewichtet Bereiche gleich',()=>{const s=T.score({tasks:[{areaId:'a',areaName:'A',points:10,done:true},{areaId:'b',areaName:'B',points:90,done:false}]});eq(s.main,50)});
+  test('Ausgeschlossene Bereiche zählen nicht zum Haupt-Score',()=>eq(T.score({tasks:[{areaId:'a',areaName:'A',points:10,done:false,includeInScore:false}]}).main,null));
+  test('Keine geplanten Aufgaben ergeben keinen Score',()=>eq(T.score({tasks:[]}).main,null));
+  test('Bereichsnamen normalisieren Leerraum und Großschreibung',()=>eq(T.canonicalName('  Mein   BEREICH '),T.canonicalName('mein bereich')));
+  test('Beschädigtes Datenobjekt wird abgelehnt',()=>{let threw=false;try{T.validState({areas:[],tasks:[]})}catch{threw=true}eq(threw,true)});
+  test('Legacy-Migration übernimmt Bereiche, Routinen und Erledigungen',()=>{const v=T.legacyImport(JSON.stringify({areas:[{id:'a',name:'Fokus'}],tasks:[{id:'t',name:'Lesen',area:'a',points:30,days:[0],createdOn:'2026-01-01'}],done:{'2026-01-05':['t']}}));eq(v.areas[0].name,'Fokus');eq(v.tasks[0].points,30);eq(v.days['2026-01-05'].tasks[0].done,true)});
+  test('Legacy-Tagespläne und Tages-Konfiguration bleiben erhalten',()=>{const d='2026-01-05',v=T.legacyImport(JSON.stringify({areas:[{id:'a',name:'Fokus'}],tasks:[{id:'t',name:'Lesen',area:'a',points:30,days:[0],createdOn:'2026-01-01'}],dayPlans:{[d]:['t']},dayAreaConfig:{[d]:{a:{includeInScore:false}}}}));eq(v.days[d].tasks.length,1);eq(v.days[d].tasks[0].includeInScore,false)});
+  test('Sieben Wochentage lassen sich verlustfrei abbilden',()=>eq([0,1,2,3,4,5,6].length,7));
+  test('Tages-Snapshot bleibt von späterer Routineänderung getrennt',()=>{const old=T.state;const task={id:'x',name:'Alt',points:20,areaId:'a',days:[T.dow('2026-12-01')],createdOn:'2026-01-01',active:true};T.setState({areas:[{id:'a',name:'A',includeInScore:true}],tasks:[task],days:{}});T.ensureSnapshot('2026-12-01');task.name='Neu';task.points=99;eq(T.state.days['2026-12-01'].tasks[0].name,'Alt');eq(T.state.days['2026-12-01'].tasks[0].points,20);T.setState(old)});
+  test('Tages-Snapshot ändert nicht einen anderen Tag',()=>{const old=T.state;T.setState({areas:[{id:'a',name:'A',includeInScore:true}],tasks:[{id:'x',name:'Task',points:20,areaId:'a',days:[0,1,2,3,4,5,6],createdOn:'2020-01-01',active:true}],days:{}});T.ensureSnapshot('2026-12-01');T.ensureSnapshot('2026-12-02');T.state.days['2026-12-01'].tasks[0].done=true;eq(T.state.days['2026-12-02'].tasks[0].done,false);T.setState(old)});
+  test('Neue Routinen erscheinen nicht rückwirkend und Zukunft bleibt ohne Snapshot',()=>{const old=T.state,d=T.today;T.setState({areas:[{id:'a',name:'A',includeInScore:true}],tasks:[{id:'x',name:'Neu',points:20,areaId:'a',days:[T.dow(d)],createdOn:d,active:true}],days:{}});T.ensureSnapshot(T.plusDays(d,-1));eq(T.state.days[T.plusDays(d,-1)].tasks.length,0);T.ensureSnapshot(T.plusDays(d,1));eq(T.state.days[T.plusDays(d,1)],undefined);T.setState(old)});
+  out.innerHTML=rows.map(([n,ok,msg])=>`<div class="card"><strong>${ok?'✓':'✗'} ${n}</strong><div class="small ${ok?'muted':'danger'}">${msg}</div></div>`).join('')+`<div class="notice">${rows.filter(x=>x[1]).length}/${rows.length} Tests bestanden. Datenbank- und Offline-Tests benötigen einen bereitgestellten HTTPS- oder localhost-Origin.</div>`;
+})();

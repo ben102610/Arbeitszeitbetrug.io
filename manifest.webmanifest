@@ -1,0 +1,12 @@
+{
+  "name": "BECOME. – Personal Growth",
+  "short_name": "BECOME.",
+  "description": "Dein persönlicher Weg, Schritt für Schritt.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101210",
+  "theme_color": "#101210",
+  "lang": "de",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

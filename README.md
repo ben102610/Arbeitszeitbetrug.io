@@ -1,52 +1,27 @@
-# Arbeitszeitbetrug.io – Version 2.0
+# BECOME.
 
-Ein browserbasiertes Top-Down-Stealth-Spiel in Pixel-Art-Optik.
+Eine deutschsprachige, lokale Personal-Growth-PWA ohne Konto und Backend.
 
-## Was ist neu in V2?
+## Start und Veröffentlichung
 
-- Größere Welt mit 60 × 40 Kacheln (1.920 × 1.280 Pixel)
-- Mehrere unterschiedliche Bürobereiche mit eigenen Bodenfarben
-- Großraumbüro, Konferenzraum, Chefzimmer, Drucker/Lager, Kaffeeküche, Mandys Büro, Toiletten und Pausenraum
-- Detailliertere Möbel: Schreibtische, Monitore, Aktenschränke, Drucker, Kühlschrank, Sofa, Pflanzen, Wasserspender und Snackautomat
-- Neue Figurenzeichnung und animierte Laufbewegung
-- Kamera folgt dem Spieler
-- Chef-Patrouille, Sicht-Radius und Wände als Sichtblocker
-- Vier wiederholbare 5-Sekunden-Aktionen
-- Mobile Joystick-Steuerung und Desktop-Tastatur
+Die Dateien in diesem Ordner als Projekt-Root veröffentlichen oder den Ordnerinhalt nach `become/` in einem GitHub-Pages-Projekt kopieren. `start_url`, Asset-Verweise und Service-Worker-Scope sind relativ gehalten, damit auch ein Unterpfad funktioniert. Für Service Worker und Installation die Seite über HTTPS oder `localhost` öffnen; `file://` unterstützt das nicht.
 
-## Lokal starten
+Zum lokalen Betrieb beispielsweise im Projektordner `python -m http.server 8000` starten und `http://localhost:8000/` öffnen. Automatisierte Browserprüfungen liegen unter `/tests.html`.
 
-`index.html` direkt im Browser öffnen oder einen lokalen Server starten:
+## Datenmodell und Speicherung
 
-```bash
-python -m http.server 8000
-```
+`become-local-v2` ist eine IndexedDB-Datenbank mit einem `state`-Eintrag. `areas` und `tasks` enthalten die aktuell gepflegte Routine-Struktur; `days[YYYY-MM-DD]` enthält eigenständige Tages-Snapshots. Jeder Snapshot speichert Aufgabenname, Punkte, Bereich-ID und damaligen Bereichsnamen, damalige Score-Einstellung und Erledigungsstatus. Routineänderungen wirken daher nicht auf existierende Snapshot-Objekte zurück. Tagesdaten werden anhand lokaler Kalenderdaten erstellt.
 
-Dann `http://localhost:8000` aufrufen.
+Beim ersten Start wird `localStorage['become-pwa-v1']`, falls vorhanden, gelesen. Zusätzlich wird eine vorhandene IndexedDB namens `become-pwa-v1` nach den Stores bzw. Schlüsselwerten `areas`, `tasks`, `done`, `dayPlans` und `dayAreaConfig` durchsucht. Gefundene Daten werden in v2 überführt; die Legacy-Quelle wird nicht gelöscht und eine bereits angelegte v2-Datenbank verhindert einen erneuten Import. Ein fehlerhaftes Legacy-JSON führt zu einer verständlichen Fehlermeldung. Das Theme liegt separat unter `become-theme`. „Alle Nutzerdaten zurücksetzen“ löscht nur den App-Zustand, nicht das Theme.
 
-## Steuerung
+## Score-Regeln
 
-- PC: WASD oder Pfeiltasten
-- PC-Aktion: E oder Enter
-- Handy: virtueller Joystick und Aktionsbutton
-- ESC / Pause-Button: Pause
-- Bewegung während einer Aktion bricht sie ab
+Bereichs-Score = erledigte Snapshot-Punkte / geplante Snapshot-Punkte. Der Haupt-Score ist der ungewichtete Durchschnitt der Bereiche, die im Snapshot für den Haupt-Score aktiviert waren und mindestens eine geplante Aufgabe haben. Ohne gültigen Bereich wird kein Prozentwert berechnet. Zukünftige Daten werden nicht als Snapshot angelegt.
 
-## GitHub Pages
+## PWA und Aktualisierung
 
-1. ZIP entpacken.
-2. Alle vier Projektdateien ins Root-Verzeichnis deines GitHub-Repositories laden.
-3. Repository → Settings → Pages öffnen.
-4. `Deploy from a branch` wählen.
-5. Branch `main`, Ordner `/ (root)` auswählen und speichern.
+Der Service Worker legt App-Shell-Dateien im versionierten Cache `become-shell-v1.0.0` ab. Beim Aktivieren werden ältere `become-shell-*`-Caches entfernt. Navigation nutzt Netzwerk zuerst und fällt offline auf den Cache zurück; statische Assets kommen bei vorhandener Cache-Kopie sofort aus dem Cache und aktualisieren diesen im Hintergrund.
 
-## Dateien
+## Tests
 
-- `index.html` – Spieloberfläche
-- `style.css` – Layout und Touch-Steuerung
-- `game.js` – Welt, Rendering, Kollision, Chef-KI und Spielregeln
-- `README.md` – Anleitung
-
-## Hinweis
-
-Die V2-Grafik wird prozedural im Canvas gezeichnet. Dadurch benötigt das Projekt keine externen Sprite-Dateien oder Build-Tools. Die Grafik ist eine deutlich ausgebaute Pixel-Art-Basis; echte Sprite-Sheets, Sound und feinere Animationen können in späteren Versionen ergänzt werden.
+`tests.html` führt im Browser 15 Tests zu Datumsarithmetik, Score-Berechnung, Legacy-Import, Validierung und Snapshot-Isolation aus. Für IndexedDB-/Reload-, echte Browser-Neustart-, Offline- und Service-Worker-Update-Tests ist ein Browser mit lokalem oder HTTPS-Server nötig. Der Test-Runner meldet diesen Umgebungsbedarf explizit.

@@ -1,0 +1,7 @@
+/* BECOME service worker: versioned shell cache, network-first documents. */
+const VERSION='become-shell-v1.0.0';
+const SHELL=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon.svg'];
+self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(VERSION);await cache.addAll(SHELL.map(p=>new URL(p,self.registration.scope).href));await self.skipWaiting()})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('become-shell-')&&key!==VERSION)await caches.delete(key);await self.clients.claim()})()));
+self.addEventListener('message',event=>{if(event.data==='SKIP_WAITING')self.skipWaiting()});
+self.addEventListener('fetch',event=>{const req=event.request,url=new URL(req.url);if(req.method!=='GET'||url.origin!==location.origin)return;if(req.mode==='navigate'){event.respondWith((async()=>{try{const fresh=await fetch(req);const cache=await caches.open(VERSION);cache.put(req,fresh.clone());return fresh}catch{return (await caches.match(req))||(await caches.match(new URL('./index.html',self.registration.scope).href))}})());return}event.respondWith((async()=>{const cached=await caches.match(req);const fresh=fetch(req).then(response=>{if(response.ok)caches.open(VERSION).then(cache=>cache.put(req,response.clone()));return response}).catch(()=>null);return cached||await fresh||Response.error()})())});
