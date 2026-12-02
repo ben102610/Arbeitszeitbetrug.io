@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="ARBEITSZEITBETRUG.io – Die Büro-Simulation.">
+  <title>ARBEITSZEITBETRUG.io</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="app">
+    <canvas id="game" aria-label="Isometrische Büro-Spielwelt"></canvas>
+
+    <section id="main-menu" class="screen">
+      <div class="menu-panel">
+        <div class="eyebrow">DIE REALISTISCHE BÜRO-SIMULATION</div>
+        <h1>ARBEITSZEITBETRUG<span>.io</span></h1>
+        <p class="subtitle">08 Stunden. 0 Motivation. 1 sehr aufmerksamer Chef.</p>
+        <div class="menu-actions">
+          <button id="start-btn" class="primary">Neuen Arbeitstag starten</button>
+          <button id="continue-btn">Fortsetzen</button>
+          <button id="editor-btn">Figur gestalten</button>
+          <button id="help-btn">Spielanleitung</button>
+          <button id="settings-btn">Einstellungen</button>
+        </div>
+        <div class="menu-foot"><span>VERSION 1.0</span><span>DRÜCKEN SIE NICHT AUF „ALLE ANTWORTEN“</span></div>
+      </div>
+    </section>
+
+    <section id="editor" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-head"><div><div class="eyebrow">PERSONALABTEILUNG</div><h2>Dein Büro-Ich</h2></div><button class="close" data-close="editor">×</button></div>
+        <div class="editor-preview"><canvas id="preview" width="160" height="160"></canvas><p>Professionell genug für Teams. Unauffällig genug für Slack.</p></div>
+        <div class="editor-grid">
+          <label>Haare<select id="hair"><option value="short">Kurz</option><option value="spiky">Strubbelig</option><option value="long">Lang</option><option value="bald">Wenig Aufwand</option></select></label>
+          <label>Haarfarbe<input id="hairColor" type="color" value="#49342d"></label>
+          <label>Oberteil<select id="shirt"><option value="#3976a8">Business-Blau</option><option value="#a84e4e">Alarm-Rot</option><option value="#54865c">Meeting-Grün</option><option value="#6d5b91">PowerPoint-Lila</option><option value="#d0a34b">Kantinen-Gelb</option></select></label>
+          <label>Hose<select id="pants"><option value="#27344b">Anzug-Navy</option><option value="#4d5360">Freitag-Grau</option><option value="#72523c">Homeoffice-Braun</option><option value="#202020">Schwarz wie der Drucker</option></select></label>
+          <label>Accessoire<select id="accessory"><option value="none">Keins</option><option value="glasses">Brille</option><option value="tie">Krawatte</option></select></label>
+          <label>Hautfarbe<input id="skin" type="color" value="#e7b18b"></label>
+        </div>
+        <button id="save-look" class="primary wide">So sehe ich aus. Leider.</button>
+      </div>
+    </section>
+
+    <section id="help" class="modal hidden"><div class="modal-card">
+      <div class="modal-head"><div><div class="eyebrow">ÜBERLEBENSHANDBUCH</div><h2>So funktioniert's</h2></div><button class="close" data-close="help">×</button></div>
+      <ul class="help-list">
+        <li><b>Bewegen:</b> WASD / Pfeiltasten oder linker Touch-Joystick.</li>
+        <li><b>Interagieren:</b> E oder der große Aktionsknopf. Geh nah an Möbel oder Personen.</li>
+        <li><b>Aktionen:</b> Arbeite am Schreibtisch, hol Kaffee, mach Pause oder erledige private Dinge am Handy.</li>
+        <li><b>Verdacht:</b> Sabine und der Chef haben Augen wie Überwachungskameras. Zu viel Handy, Herumstehen und Pausen machen misstrauisch.</li>
+        <li><b>Zeit:</b> Aktionen kosten Zeit. Um 17:00 ist Feierabend. Freitags gibt's Gehalt.</li>
+        <li><b>Tipp:</b> Jens ist hilfreich. Timo ist hilfreich, aber nicht unbedingt für deine Karriere.</li>
+      </ul><button class="primary wide" data-close="help">Verstanden. Zurück an die Arbeit.</button>
+    </div></section>
+
+    <section id="settings" class="modal hidden"><div class="modal-card">
+      <div class="modal-head"><div><div class="eyebrow">KONFIGURATION</div><h2>Einstellungen</h2></div><button class="close" data-close="settings">×</button></div>
+      <label class="setting-row">Sound <input type="checkbox" id="sound-toggle" checked></label>
+      <label class="setting-row">Bildschirm-Vibration (mobil) <input type="checkbox" id="vibrate-toggle" checked></label>
+      <button id="reset-save" class="danger wide">Spielstand vollständig zurücksetzen</button>
+      <p class="muted">Dein Fortschritt und deine Figur werden nur in diesem Browser gespeichert.</p>
+    </div></section>
+
+    <section id="hud" class="hidden">
+      <header class="topbar">
+        <div class="brand">AZB<span>.io</span></div>
+        <div class="clock"><small>ARBEITSZEIT</small><strong id="clock">09:00</strong></div>
+        <div class="day-tag" id="day-tag">MONTAG · TAG 1</div>
+        <button id="pause-btn" class="pause-btn" aria-label="Pause">Ⅱ</button>
+      </header>
+      <div class="stats">
+        <div class="stat"><div><span>VERDACHT</span><b id="suspicion-val">12%</b></div><div class="bar"><i id="suspicion-bar" class="red"></i></div></div>
+        <div class="stat"><div><span>LEISTUNG</span><b id="work-val">0%</b></div><div class="bar"><i id="work-bar" class="green"></i></div></div>
+        <div class="stat"><div><span>MOTIVATION</span><b id="motivation-val">68%</b></div><div class="bar"><i id="motivation-bar" class="blue"></i></div></div>
+        <div class="money"><small>KONTO</small><b id="money-val">0 €</b></div>
+      </div>
+      <div class="mission-chip" id="mission-chip"><span>★ TAGESZIEL</span><b id="mission-text">Drei Kaffees trinken</b><div class="mini-track"><i id="mission-progress"></i></div><small id="mission-count">0 / 3</small></div>
+      <div id="toast" class="toast hidden"></div>
+      <div id="dialog" class="dialog hidden"><div class="dialog-name" id="dialog-name">JENS</div><p id="dialog-text"></p><button id="dialog-next">Weiter <span>↵</span></button></div>
+      <div class="controls">
+        <div class="joystick" id="joystick"><div class="stick" id="stick"></div></div>
+        <div class="action-stack"><button id="quick-btn" class="quick">AKTION<br><b>E</b></button><button id="phone-btn" class="secondary-action">📱</button><button id="pause-mobile" class="secondary-action">Ⅱ</button></div>
+      </div>
+      <div class="hint" id="hint">WASD bewegen · E interagieren</div>
+    </section>
+
+    <section id="pause-screen" class="screen hidden"><div class="menu-panel compact">
+      <div class="eyebrow">KURZ MAL NICHTS TUN</div><h2>PAUSE</h2><p>Du bist offiziell in einer Pause. Das ist jetzt dokumentiert.</p>
+      <button id="resume-btn" class="primary">Weiterarbeiten</button><button id="pause-save-btn">Speichern & Hauptmenü</button>
+    </div></section>
+
+    <section id="day-end" class="screen hidden"><div class="menu-panel compact report">
+      <div class="eyebrow">PERSONALABTEILUNG · TAGESBERICHT</div><h2 id="report-title">Feierabend!</h2><p id="report-sub">Du hast es wieder geschafft.</p>
+      <div class="report-grid"><div><small>ARBEITSLEISTUNG</small><b id="report-work">0%</b></div><div><small>ENDVERDACHT</small><b id="report-suspicion">0%</b></div><div><small>MISSIONEN</small><b id="report-missions">0 / 2</b></div><div><small>VERDIENT</small><b id="report-money">0 €</b></div></div>
+      <p id="report-flavour" class="flavour"></p><button id="next-day" class="primary">Nächster Arbeitstag →</button><button id="menu-from-report">Hauptmenü</button>
+    </div></section>
+  </main>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

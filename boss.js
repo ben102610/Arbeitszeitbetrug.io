@@ -1,0 +1,7 @@
+export class Boss{
+ constructor(){this.x=1120;this.y=460;this.target=null;this.mode="patrol";this.suspicion=0;this.alert=0;this.phase=0;this.lastSeen=0;}
+ update(dt,player,world,suspicion){this.phase+=dt;this.suspicion=suspicion;const d=Math.hypot(player.x-this.x,player.y-this.y);if(suspicion>48&&d<430){this.mode="investigate";this.target={x:player.x,y:player.y};}else if(this.mode==="investigate"&&d<70){this.mode="confront";this.alert=2.5;this.lastSeen=2.5;}else if(this.alert>0){this.alert-=dt;if(this.alert<=0)this.mode="patrol";}else if(!this.target||Math.hypot(this.x-this.target.x,this.y-this.target.y)<30){this.mode="patrol";const patrol=[{x:1120,y:460},{x:1540,y:720},{x:850,y:1050},{x:440,y:620},{x:1750,y:350}];this.target=patrol[Math.floor(Math.random()*patrol.length)];}
+ if(this.target){const dx=this.target.x-this.x,dy=this.target.y-this.y,dist=Math.hypot(dx,dy),speed=this.mode==="investigate"?75:38;if(dist>8){this.x+=dx/dist*speed*dt;this.y+=dy/dist*speed*dt;}}
+ }
+ draw(ctx,iso){const p=iso(this.x,this.y);ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle="#0005";ctx.beginPath();ctx.ellipse(0,4,13,5,0,0,7);ctx.fill();ctx.fillStyle="#303846";ctx.fillRect(-9,-13,18,17);ctx.fillStyle="#e6b28c";ctx.fillRect(-6,-24,12,11);ctx.fillStyle="#55504c";ctx.fillRect(-7,-26,14,4);ctx.fillStyle="#9e3e46";ctx.fillRect(-2,-12,4,12);ctx.fillStyle="#fff";ctx.font="9px monospace";ctx.textAlign="center";ctx.fillText("CHEF",0,-31);if(this.mode==="investigate"){ctx.fillStyle="#f06b68";ctx.beginPath();ctx.arc(12,-28,4,0,7);ctx.fill();}ctx.restore();}
+}
